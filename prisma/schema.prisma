@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BusinessConfig {
+  id             String                  @id @default(cuid())
+  key            String                  @unique
+  displayName    String
+  segment        String
+  activeVersion  String?
+  isDefault      Boolean                 @default(false)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  versions       BusinessConfigVersion[]
+
+  @@index([isDefault])
+}
+
+model BusinessConfigVersion {
+  id                    String         @id @default(cuid())
+  businessConfigKey     String
+  businessConfigVersion String
+  displayName           String
+  segment               String
+  status                String
+  isActive              Boolean        @default(false)
+  isDefault             Boolean        @default(false)
+  activatedAt           DateTime?
+  payload               Json
+  payloadHash           String
+  createdAt             DateTime       @default(now())
+  businessConfig        BusinessConfig @relation(fields: [businessConfigKey], references: [key], onDelete: Cascade)
+  inquiries             Inquiry[]
+
+  @@unique([businessConfigKey, businessConfigVersion])
+  @@index([businessConfigKey, isActive])
+  @@index([isDefault])
+}
+
+model Inquiry {
+  id                       String                @id @default(cuid())
+  businessConfigVersionId  String
+  businessConfigKey        String
+  businessConfigVersion    String
+  source                   String
+  channel                  String
+  channelMessageId         String?
+  senderIdentifier         String?
+  senderName               String?
+  originalMessage          String
+  normalizedMessage        String?
+  receivedAt               DateTime
+  status                   String                @default("New")
+  processingStatus         String                @default("Pending")
+  duplicateCheckStatus     String                @default("Unique")
+  duplicateMatchType       String?
+  duplicateMatchedInquiryId String?
+  duplicateReason          String?
+  duplicateCheckedAt       DateTime?
+  duplicateWindowMs        Int?
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
+  businessConfigVersionRef BusinessConfigVersion @relation(fields: [businessConfigVersionId], references: [id], onDelete: Restrict)
+  attachmentReferences     AttachmentReference[]
+  events                   InquiryEvent[]
+  duplicateMatchedInquiry  Inquiry?              @relation("DuplicateCandidates", fields: [duplicateMatchedInquiryId], references: [id], onDelete: SetNull)
+  duplicateCandidates      Inquiry[]             @relation("DuplicateCandidates")
+
+  @@index([businessConfigVersionId])
+  @@index([businessConfigKey, businessConfigVersion])
+  @@index([status, receivedAt])
+  @@index([processingStatus, receivedAt])
+  @@index([channel, receivedAt])
+  @@index([channel, channelMessageId])
+  @@index([duplicateCheckStatus, receivedAt])
+  @@index([duplicateMatchedInquiryId])
+  @@unique([channel, channelMessageId])
+}
+
+model AttachmentReference {
+  id               String   @id @default(cuid())
+  inquiryId        String
+  type             String
+  label            String?
+  externalUrl      String?
+  notes            String?
+  contentProcessed Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  inquiry          Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId])
+  @@index([type])
+}
+
+model InquiryEvent {
+  id                      String   @id @default(cuid())
+  inquiryId               String?
+  eventType               String
+  source                  String
+  actorType               String
+  actorId                 String?
+  businessConfigVersionId String?
+  businessConfigKey       String?
+  businessConfigVersion   String?
+  metadata                Json
+  occurredAt              DateTime
+  createdAt               DateTime @default(now())
+  inquiry                 Inquiry? @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+
+  @@index([inquiryId, occurredAt])
+  @@index([eventType, occurredAt])
+  @@index([source, occurredAt])
+  @@index([businessConfigKey, businessConfigVersion])
+}

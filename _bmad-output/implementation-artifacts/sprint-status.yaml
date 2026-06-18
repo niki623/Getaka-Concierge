@@ -1,0 +1,76 @@
+# generated: 2026-06-15 14:30:34 +0800
+# last_updated: 2026-06-18 20:46:18 +0800
+# project: Getaka Concierge
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: /Users/nikiyap/Developer/concierge/_bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog -> in-progress: Automatically when first story is created (via create-story)
+#   - in-progress -> done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: "2026-06-15 14:30:34 +0800"
+last_updated: "2026-06-18 20:46:18 +0800"
+project: "Getaka Concierge"
+project_key: NOKEY
+tracking_system: file-system
+story_location: "/Users/nikiyap/Developer/concierge/_bmad-output/implementation-artifacts"
+
+development_status:
+  epic-1: in-progress
+  1-1-seed-a-generic-business-configuration: done
+  1-2-capture-a-messenger-or-demo-inquiry: done
+  1-3-normalize-inbound-message-metadata: done
+  1-4-prevent-duplicate-inquiry-creation: done
+  1-5-record-foundational-inquiry-events: done
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-establish-manual-qualification-and-routing-baseline: backlog
+  2-2-define-the-ai-qualification-contract: backlog
+  2-3-classify-inquiries-using-active-business-configuration: backlog
+  2-4-extract-configured-fields-and-detect-missing-information: backlog
+  2-5-generate-safe-follow-up-guidance: backlog
+  2-6-apply-deterministic-routing-policy: backlog
+  2-7-record-qualification-and-routing-events: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-show-the-inquiry-queue: backlog
+  3-2-show-inquiry-detail-and-decision-history: backlog
+  3-3-correct-ai-output-and-override-route-decisions: backlog
+  3-4-resolve-held-exceptions: backlog
+  3-5-manage-status-transitions-and-audit-history: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-show-the-reporting-view: backlog
+  4-2-report-volume-categories-and-routing-outcomes: backlog
+  4-3-report-incomplete-aging-and-unresolved-inquiries: backlog
+  4-4-report-correction-rate-and-follow-up-speed: backlog
+  epic-4-retrospective: optional

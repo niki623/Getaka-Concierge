@@ -1,0 +1,155 @@
+﻿Week 2 Assignment: Getaka Concierge Product Discovery and Market Positioning[a]
+Assigned to: Niki 
+Project: Getaka Concierge 
+Target week: May 25-29, 2026 
+Supervisor: Jorge Dollisen
+1. Product Brief 
+Getaka Concierge is an AI-powered inquiry intake and operations layer for businesses that receive customer messages across communication channels. These messages include sales questions, booking requests, service concerns, follow-ups, and support issues.
+Getaka Concierge acts as a “AI front desk” that captures incoming inquiries, structures and classifies them, collects missing information through guided interaction, routes them to the appropriate team or person, and maintains a lightweight record of all interactions for tracking and reporting.
+Target Customers
+1. Healthcare and Wellness Providers (dental clinics, aesthetic clinics, veterinary clinics, physical therapy centers)
+* What inquiries they receive: Service pricing, Appointment availability, Treatment information, Follow-up questions, Rescheduling requests
+* Likely channels: Facebook Messenger, Phone calls, SMS, Viber
+* Why missed responses hurt: Customers often contact multiple providers. A delayed response can easily result in a lost appointment and lost revenue.
+* Likelihood to pay: High. Appointment bookings directly generate revenue
+* Risks: Medical inquiries may require human review, and incorrect responses could create trust or liability concerns.
+2. Home and Field Service Contractors (aircon servicing, pest control, plumbing, electrical services.)
+* What inquiries they receive: Service requests, Price quotations, Availability inquiries, Location-specific questions, Follow-ups on existing jobs
+* Likely channels: Facebook Messenger, Phone calls, Viber
+* Why missed responses hurt: Customers often need immediate service and will contact competitors if responses are slow.
+* Likelihood to pay: High. Faster response times can directly increase booked jobs and reduce staff workload.
+* Risks: Different services require different intake information, which may increase workflow complexity.
+3. Property and Real Estate Teams (brokers, real estate agencies, property developers)
+* What inquiries they receive: Property availability, Pricing, Financing options, Site viewing requests, Follow-up inquiries
+* Likely channels: Facebook Messenger, Instagram, Viber, Phone calls
+* Why missed responses hurt: Leads are highly valuable and often time-sensitive. Losing a qualified lead can mean losing a major sale.
+* Likelihood to pay: Moderate to high. The value of a successful conversion is significant.
+* Risks: Lead qualification processes can vary widely between firms, making standardization more difficult.
+Target wedge
+* A few target wedged could be small appointment-based service businesses, such as dental clinics, sdfjh. Their day-to-day users are dental clinic receptionists or front desk staff.
+* Their current workaround is most likely using messenger or viber. They likely log appointments manually, usually using a calendar, spreadsheet, or a physical book, and forward appointment schedules to the dentist.
+* Their core problem is that customer inquiries are handled in an unstructured and inconsistent way across disconnected channels, leading to missed leads and delayed service request responses, resulting in a decrease in potential clients and scheduled appointments.
+* MVP scope items: capture inquiries from several messaging channels, classify them (leads, service requests, general questions, and human escalation cases), collect missing information from the client, route inquiries to the appropriate place, log all inquiries in a structured format, and produce simple reporting.
+* MVP Out-of-scope items: full multi-messaging-channel integration, payment processing, full customer interaction functionality, complex AI reasoning, advanced analytics, and production level deployment of the software.
+* This is a better starting point than a generic chatbot product because chatbots simply use AI to answer a customer’s questions, whereas this product directly automates and simplifies redundant customer–businesses interactions and tasks, resulting in higher efficiency and satisfaction for both parties.
+* What assumptions still need validation: customers primarily use messenger for inquiries, inquiry response speed affects conversion rates, businesses lack structured tracking systems, staff will adopt a structured intake workflow, inquiry types are repetitive enough to standardize.
+* Recommended next step: speak with real staff to confirm what messaging channel they use, how they handle inquiries, what their most common inquiry types are, and what causes issues in their current method of handling inquiries.
+
+
+—--------------------------------------------
+2. Getaka Concierge vs current alternatives
+
+
+
+
+	What it is used for
+	Strengths 
+	Weaknesses
+	Why a business might still choose it.
+	What Getaka Concierge would need to do better or differently.
+
+
+	Getaka Concierge
+	For AI-powered inquiry intake, routing, and reporting across messaging channels
+	Eliminates missed leads/service requests, faster response times, automatic rerouting
+	Early-stage product, limited capabilities in MVP stage, requires users to adapt to a new workflow 
+	Convenience once familiar with workflow
+	
+
+	Google forms
+	Collecting customer details/inquiries using forms
+	Simple, free, structured data collection
+	Limited capabilities (no routing, follow-up, manual messaging required)
+	Familiarity and simplicity
+	Provide easy accustomization to workflow 
+	Facebook Messenger / Meta business suite
+	Allows businesses to manage their marketing and advertising activities across Facebook, instagram and messenger
+	uses a unified inbox for reading and replying from multiple apps, provides analytics on which posts are most successful
+	Requires 100% manual labor in tracking leads/ service requests
+	Provides a unified area for all communication/ interaction
+	Intake messages from multiple communication channels
+	CRM Systems (HubSpot/ Zoho CRM)
+	Managing leads, customer records, sales pipelines
+	structured pipelines, reporting, centralized customer data
+	high complexity, requires manual entry instead of messenger-first
+	Provides organization and reporting
+	Automatically route messages to appropriate place 
+	Helpdesk tools (Zendesk/ Freshdesk)
+	Ticket Management and customer support workflows
+	Strong assignment, escalation, and support tracking workflows
+	Mostly provides support, lacks intake of service leads, routing, and follow-ups
+	Useful for structured support teams
+	Provide intake of service leads, routing, and follow-ups in addition to providing support
+	Virtual Assistants/ Reception Staff
+	Manual handling of leads/ service requests
+	Human judgement, flexible responses, personalized handling
+	Expensive, dependent on staff performance, inconsistency
+	Preference for human handling over software
+	Regularly and manually update concierge software based on data analytics/ customer feedback
+	
+
+—---------------------------------------
+3. Moat Thesis draft 
+
+
+This is not just a generic chatbot because chatbots simply use AI to answer a customer’s questions. In contrast, this product directly automates and simplifies redundant customer–businesses interactions and tasks, resulting in higher efficiency and satisfaction for both parties.
+
+
+What can Getaka build or operate better over time? 
+1. Vertical playbooks for specific industries (e.g., clinics, contractors, service businesses) that define how different inquiry types should be handled.
+2. Being able to smoothly handle a bigger variety of channels such as Messenger, Viber, email, and web chat.
+3. Human escalation rules to ensure that more complex or sensitive cases are properly handled by staff instead of AI.
+4. Reliable conversion of ambiguity in human messages to structured, reliable information.
+5. Periodic and automatic reporting to help businesses understand inquiry volume, response times, and conversion patterns.
+6. Reusable guides for user’s fast familiarization to the software.
+
+
+Which advantages are realistic for the early MVP? 
+1. Reliable inquiry capture and classification (lead, service request, general inquiry or escalation)
+2. Basic routing logic to assign inquiries to the correct person or category
+3. Simple structured logging of inquiries (sender, message, timestamp, category)
+4. An industry-specific workflow template for appointment-based service businesses
+5. Basic human escalation triggers for uncertain or high-risk cases
+
+
+Which advantages are longer-term possibilities?
+1. Deep industry-specific workflow intelligence (clinics vs contractors vs agencies)
+2. Continuous optimization based on historical inquiry data
+3. Embedded business knowledge systems (FAQs, pricing rules, service rules per client)
+4. Strong integration layer across messaging platforms and scheduling systems
+5. Semi-managed or fully managed concierge operations model
+6. Standardized performance benchmarking across clients
+
+
+MVP success metrics (demo-level validation):
+1. Inquiries captured: % of incoming messages successfully captured and logged
+2. Classification accuracy: % of inquiries correctly categorized (lead, service request, general, escalation)
+3. Routing accuracy: % of inquiries assigned to the correct category or staff flow
+4. Data completion and accuracy: % of inquiries with complete and correct data (name, intent, timestamp)
+5. Escalation accuracy: % of uncertain or high-risk cases correctly identified for human escalation instead of answered incorrectly
+6. Reporting ability: generates a simple summary of inquiry volume and types
+
+
+—------------------------------------------------
+4. Initial MVP success metrics 
+1. Inquiries captured: % of incoming messages successfully captured and logged
+* Simulate real-world usage of the product across several channels and compare the number of total inquiries against the number successfully captured.
+* Why it matters: even a single missed inquiry results in a big decline on the reliability of the software
+2. Time-to-response improvement
+* Compare AI response time with manual(human staff) response time
+* Why it matters: the main factor why most service-led businesses may switch to using the concierge is for lower response times, as it directly increases their revenue
+3. Staff workload reduction
+* Measure time spent by staff handling inquiries before vs after MVP deployment.
+* Why it matters: many businesses may choose the concierge for the purposes of reduced manual labor/expensive staffing costs.
+4. Data accuracy rate
+* Track how often staff reject, edit, or correct system classifications/routings.
+* Why it matters: A high override rate implies that the system is not reliable in practice, and gives insight into whether such inaccuracies can be fixed or if it is better handled by human intervention.
+5. Reporting usefulness
+* Have staff review the report generated by the concierge and assess whether they support real decisions (e.g. peak times, changes of pricing on demand).
+* Why it matters: Ensures reporting impacts decision-making, and are not simply descriptive.
+
+
+[a]dental clinics + 2 others. why? give stats. 
+
+
+give more current alternatives
