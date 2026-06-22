@@ -43,7 +43,9 @@ export interface InquiryRepository {
     buildEvents: (inquiry: InquiryRecord) => CreateInquiryEventRepositoryInput[]
   ): Promise<{ inquiry: InquiryRecord; events: InquiryEventRecord[] }>;
   findByChannelMessageId(channel: string, channelMessageId: string): Promise<InquiryRecord | null>;
+  findById(inquiryId: string): Promise<InquiryRecord | null>;
   findDuplicateCandidate(input: DuplicateCandidateLookupInput): Promise<InquiryRecord | null>;
+  updateStatus(inquiryId: string, status: InquiryRecord["status"]): Promise<InquiryRecord>;
   list(): Promise<InquiryRecord[]>;
   deleteById?(inquiryId: string): Promise<void>;
   clear?(): Promise<void>;

@@ -16,7 +16,13 @@ export const inquiryEventTypeSchema = z.enum([
   "message_received",
   "inquiry_created",
   "duplicate_detected",
-  "duplicate_suspected"
+  "duplicate_suspected",
+  "manual_qualification_saved",
+  "route_decided",
+  "hold_created",
+  "status_changed",
+  "ai_qualification_validated",
+  "ai_qualification_rejected"
 ]);
 
 export const inquiryEventActorTypeSchema = z.enum(["staff", "system", "channel"]);
@@ -29,6 +35,62 @@ const metadataMatchSignalSchema = z.enum([
   "normalized_message_hash",
   "received_at_window"
 ]);
+const qualificationAssignmentModeSchema = z.enum([
+  "manual",
+  "rule_based",
+  "staff_confirmed"
+]);
+const routeDecisionSchema = z.enum(["routed", "held"]);
+const optionalBoundedNoteSchema = z.string().trim().max(500).optional();
+const boundedAuditTextSchema = z.string().trim().min(1).max(500);
+const boundedAuditKeySchema = z.string().trim().min(1).max(160);
+const optionalBoundedAuditKeySchema = boundedAuditKeySchema.nullable().optional();
+const routingPolicyProofMetadataSchema = z.object({
+  policyEventKey: boundedAuditKeySchema.optional(),
+  sourceAiResultId: boundedAuditKeySchema.optional(),
+  aiPrimaryCategoryKey: optionalBoundedAuditKeySchema,
+  aiSuggestedRouteTargetKey: optionalBoundedAuditKeySchema,
+  policyRouteTargetKey: optionalBoundedAuditKeySchema,
+  policyDecision: z.enum(["routed", "held", "no_change"]).optional(),
+  policyOutcome: boundedAuditKeySchema.optional(),
+  policyConfidence: z.number().min(0).max(1).nullable().optional(),
+  aiConfidence: z.number().min(0).max(1).nullable().optional(),
+  autoRouteThreshold: z.number().min(0).max(1).optional(),
+  blockingReasons: z.array(boundedAuditKeySchema).optional(),
+  riskFlagKeys: z.array(boundedAuditKeySchema).optional(),
+  reviewReasonKeys: z.array(boundedAuditKeySchema).optional(),
+  requiredFieldOutcome: z.enum(["complete", "missing", "not_evaluated"]).optional(),
+  blockingRiskOutcome: z.enum(["clear", "blocked", "not_evaluated"]).optional(),
+  canonicalStateChanged: z.boolean().optional(),
+  configVersion: boundedAuditKeySchema.optional(),
+  secondaryReasons: z.array(boundedAuditKeySchema).optional()
+});
+const aiQualificationValidationIssueSchema = z
+  .object({
+    path: boundedAuditKeySchema,
+    message: boundedAuditKeySchema
+  })
+  .strict();
+
+export const qualificationAuditChangeSchema = z
+  .object({
+    field: z.string().trim().min(1),
+    fieldKey: z.string().trim().min(1).optional(),
+    previousValue: z.unknown(),
+    newValue: z.unknown()
+  })
+  .strict();
+
+const qualificationEventMetadataBaseSchema = z.object({
+  businessConfigVersionId: z.string().min(1),
+  businessConfigKey: z.string().min(1),
+  businessConfigVersion: z.string().min(1),
+  actorType: inquiryEventActorTypeSchema,
+  actorId: z.string().min(1).nullable(),
+  actorLabel: z.string().min(1).optional(),
+  occurredAt: isoDateTimeStringSchema,
+  note: optionalBoundedNoteSchema
+});
 
 export const messageReceivedEventMetadataSchema = z
   .object({
@@ -103,11 +165,121 @@ export const duplicateSuspectedEventMetadataSchema = z
     );
   });
 
+export const manualQualificationSavedEventMetadataSchema =
+  qualificationEventMetadataBaseSchema
+    .extend({
+      changes: z.array(qualificationAuditChangeSchema).min(1)
+    })
+    .strict();
+
+export const routeDecidedEventMetadataSchema = qualificationEventMetadataBaseSchema
+  .merge(routingPolicyProofMetadataSchema)
+  .extend({
+    previousDecision: routeDecisionSchema.nullable(),
+    decision: routeDecisionSchema,
+    routeTargetKey: z.string().min(1).nullable(),
+    ownerId: z.string().min(1).nullable(),
+    workflowKey: z.string().min(1).nullable(),
+    assignmentMode: qualificationAssignmentModeSchema,
+    holdReasonKey: z.string().min(1).nullable(),
+    reason: z.string().min(1),
+    missingFieldKeys: z.array(z.string().min(1))
+  })
+  .strict();
+
+export const holdCreatedEventMetadataSchema = qualificationEventMetadataBaseSchema
+  .merge(routingPolicyProofMetadataSchema)
+  .extend({
+    previousHoldReasonKey: z.string().min(1).nullable(),
+    holdReasonKey: z.string().min(1),
+    reason: z.string().min(1),
+    missingFieldKeys: z.array(z.string().min(1)),
+    assignmentMode: qualificationAssignmentModeSchema
+  })
+  .strict();
+
+export const statusChangedEventMetadataSchema = qualificationEventMetadataBaseSchema
+  .merge(routingPolicyProofMetadataSchema)
+  .extend({
+    fromStatus: inquiryStatusSchema,
+    toStatus: inquiryStatusSchema,
+    reason: z.string().min(1).optional(),
+    accepted: z.boolean()
+  })
+  .strict();
+
+const aiQualificationEventMetadataBaseSchema = z
+  .object({
+    inquiryId: z.string().min(1),
+    source: boundedAuditKeySchema,
+    actorType: inquiryEventActorTypeSchema,
+    actorId: z.string().min(1).nullable(),
+    actorLabel: z.string().min(1).optional(),
+    businessConfigVersionId: z.string().min(1),
+    businessConfigKey: z.string().min(1),
+    businessConfigVersion: z.string().min(1),
+    contractVersion: z.string().min(1),
+    occurredAt: isoDateTimeStringSchema,
+    createdAt: isoDateTimeStringSchema
+  })
+  .strict();
+
+const aiGuidanceEventMetadataSchema = z.object({
+  sourceAiResultId: z.string().min(1).optional(),
+  guidanceResultId: z.string().min(1).optional(),
+  suggestedNextStepKind: boundedAuditKeySchema.optional(),
+  appliedGuidanceKeys: z.array(boundedAuditKeySchema).optional(),
+  missingFieldKeys: z.array(boundedAuditKeySchema).optional(),
+  missingFieldLabels: z.array(boundedAuditTextSchema).optional(),
+  safetyDisposition: boundedAuditKeySchema.optional(),
+  unsafeCommitmentCategoriesAvoided: z.array(boundedAuditTextSchema).optional(),
+  outcome: z.enum(["accepted", "rejected", "failed"]).optional(),
+  staleCurrentDecision: z.enum(["unchanged", "stale"]).optional()
+});
+
+export const aiQualificationValidatedEventMetadataSchema =
+  aiQualificationEventMetadataBaseSchema
+    .merge(aiGuidanceEventMetadataSchema)
+    .extend({
+      aiQualificationResultId: z.string().min(1),
+      primaryCategoryKey: boundedAuditKeySchema,
+      secondaryTagKeys: z.array(boundedAuditKeySchema),
+      confidence: z.number().min(0).max(1),
+      missingFieldKeys: z.array(boundedAuditKeySchema),
+      isComplete: z.boolean(),
+      followUpReady: z.boolean(),
+      commitmentReady: z.boolean(),
+      riskFlagKeys: z.array(boundedAuditKeySchema),
+      suggestedRouteTargetKey: boundedAuditKeySchema.nullable(),
+      aiHumanReviewRequired: z.boolean(),
+      enforcedHumanReviewRequired: z.boolean(),
+      rationaleSummary: boundedAuditTextSchema
+    })
+    .strict();
+
+export const aiQualificationRejectedEventMetadataSchema =
+  aiQualificationEventMetadataBaseSchema
+    .merge(aiGuidanceEventMetadataSchema)
+    .extend({
+      aiQualificationResultId: z.string().min(1),
+      validationStatus: z.literal("rejected"),
+      failureReason: boundedAuditKeySchema,
+      issueSummaries: z.array(aiQualificationValidationIssueSchema).min(1),
+      staffReviewStatusSelected: inquiryStatusSchema
+    })
+    .strict();
+
 const metadataSchemaByEventType = {
   message_received: messageReceivedEventMetadataSchema,
   inquiry_created: inquiryCreatedEventMetadataSchema,
   duplicate_detected: duplicateDetectedEventMetadataSchema,
-  duplicate_suspected: duplicateSuspectedEventMetadataSchema
+  duplicate_suspected: duplicateSuspectedEventMetadataSchema,
+  manual_qualification_saved: manualQualificationSavedEventMetadataSchema,
+  route_decided: routeDecidedEventMetadataSchema,
+  hold_created: holdCreatedEventMetadataSchema,
+  status_changed: statusChangedEventMetadataSchema,
+  ai_qualification_validated: aiQualificationValidatedEventMetadataSchema,
+  ai_qualification_rejected: aiQualificationRejectedEventMetadataSchema
 } satisfies Record<z.infer<typeof inquiryEventTypeSchema>, z.ZodType>;
 
 const inquiryEventBaseSchema = z.object({
@@ -158,6 +330,19 @@ export type DuplicateDetectedEventMetadata = z.infer<
 >;
 export type DuplicateSuspectedEventMetadata = z.infer<
   typeof duplicateSuspectedEventMetadataSchema
+>;
+export type QualificationAuditChange = z.infer<typeof qualificationAuditChangeSchema>;
+export type ManualQualificationSavedEventMetadata = z.infer<
+  typeof manualQualificationSavedEventMetadataSchema
+>;
+export type RouteDecidedEventMetadata = z.infer<typeof routeDecidedEventMetadataSchema>;
+export type HoldCreatedEventMetadata = z.infer<typeof holdCreatedEventMetadataSchema>;
+export type StatusChangedEventMetadata = z.infer<typeof statusChangedEventMetadataSchema>;
+export type AiQualificationValidatedEventMetadata = z.infer<
+  typeof aiQualificationValidatedEventMetadataSchema
+>;
+export type AiQualificationRejectedEventMetadata = z.infer<
+  typeof aiQualificationRejectedEventMetadataSchema
 >;
 export type InquiryEventRecord = z.infer<typeof inquiryEventRecordSchema>;
 export type CreateInquiryEventRepositoryInput = z.infer<

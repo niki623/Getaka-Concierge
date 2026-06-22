@@ -84,6 +84,12 @@ export class InMemoryInquiryRepository implements InquiryRepository {
     return inquiry ? cloneInquiry(inquiry) : null;
   }
 
+  async findById(inquiryId: string) {
+    const inquiry = this.inquiries.find((storedInquiry) => storedInquiry.id === inquiryId);
+
+    return inquiry ? cloneInquiry(inquiry) : null;
+  }
+
   async findDuplicateCandidate(input: DuplicateCandidateLookupInput) {
     const candidate = this.inquiries
       .filter((inquiry) => isDuplicateCandidateMatch(input, inquiry))
@@ -97,6 +103,23 @@ export class InMemoryInquiryRepository implements InquiryRepository {
       .sort(compareInquiriesNewestFirst)
       .slice(0, INQUIRY_LIST_LIMIT)
       .map((inquiry) => cloneInquiry(inquiry));
+  }
+
+  async updateStatus(inquiryId: string, status: InquiryRecord["status"]) {
+    const index = this.inquiries.findIndex((inquiry) => inquiry.id === inquiryId);
+
+    if (index === -1) {
+      throw new Error(`Inquiry not found: ${inquiryId}`);
+    }
+
+    const updatedInquiry = inquiryRecordSchema.parse({
+      ...this.inquiries[index],
+      status,
+      updatedAt: new Date()
+    });
+    this.inquiries[index] = cloneInquiry(updatedInquiry);
+
+    return cloneInquiry(updatedInquiry);
   }
 
   async deleteById(inquiryId: string) {
@@ -162,6 +185,15 @@ export class PrismaInquiryRepository implements InquiryRepository {
     return row ? materializePrismaInquiry(row) : null;
   }
 
+  async findById(inquiryId: string) {
+    const row = await this.client.inquiry.findUnique({
+      include: { attachmentReferences: { orderBy: { createdAt: "asc" } } },
+      where: { id: inquiryId }
+    });
+
+    return row ? materializePrismaInquiry(row) : null;
+  }
+
   async findDuplicateCandidate(input: DuplicateCandidateLookupInput) {
     const { earliest, latest } = getDuplicateWindowBounds(input.receivedAt, input.windowMs);
     const matchingCandidates: InquiryRecord[] = [];
@@ -221,6 +253,16 @@ export class PrismaInquiryRepository implements InquiryRepository {
     });
 
     return rows.map(materializePrismaInquiry);
+  }
+
+  async updateStatus(inquiryId: string, status: InquiryRecord["status"]) {
+    const row = await this.client.inquiry.update({
+      data: { status },
+      include: { attachmentReferences: { orderBy: { createdAt: "asc" } } },
+      where: { id: inquiryId }
+    });
+
+    return materializePrismaInquiry(row);
   }
 
   async deleteById(inquiryId: string) {

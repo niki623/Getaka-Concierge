@@ -100,6 +100,11 @@ const defaultHoldReasons = [
     description: "No configured route target matches the available inquiry data."
   },
   {
+    key: "route_target_missing",
+    label: "Route target missing",
+    description: "The deterministic policy could not resolve a configured route target."
+  },
+  {
     key: "duplicate_suspected",
     label: "Duplicate suspected",
     description: "The inquiry may duplicate an existing message and needs review."

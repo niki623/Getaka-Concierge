@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { listInquiries } from "@/server/inquiries";
+import { getQualificationForInquiry } from "@/server/qualification";
 
 export const dynamic = "force-dynamic";
 
 export default async function InquiriesPage() {
   const inquiries = await listInquiries();
+  const qualificationEntries = await Promise.all(
+    inquiries.map(async (inquiry) => [
+      inquiry.id,
+      await getQualificationForInquiry(inquiry.id)
+    ] as const)
+  );
+  const qualificationByInquiryId = new Map(qualificationEntries);
 
   return (
     <main className="min-h-screen px-6 py-8">
@@ -44,6 +52,7 @@ export default async function InquiriesPage() {
                   <th className="px-4 py-3">Channel</th>
                   <th className="px-4 py-3">Source</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Qualification</th>
                   <th className="px-4 py-3">Processing</th>
                   <th className="px-4 py-3">Duplicate check</th>
                   <th className="px-4 py-3">Received</th>
@@ -53,7 +62,10 @@ export default async function InquiriesPage() {
                 </tr>
               </thead>
               <tbody>
-                {inquiries.map((inquiry) => (
+                {inquiries.map((inquiry) => {
+                  const qualification = qualificationByInquiryId.get(inquiry.id) ?? null;
+
+                  return (
                   <tr className="border-b border-slate-100 last:border-b-0" key={inquiry.id}>
                     <td className="px-4 py-3 text-slate-900">
                       {inquiry.senderName ?? inquiry.senderIdentifier ?? "Unknown sender"}
@@ -61,6 +73,17 @@ export default async function InquiriesPage() {
                     <td className="px-4 py-3 text-slate-700">{labelize(inquiry.channel)}</td>
                     <td className="px-4 py-3 text-slate-700">{labelize(inquiry.source)}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{inquiry.status}</td>
+                    <td className="px-4 py-3 text-slate-700">
+                      <div className="grid gap-1">
+                        <span>{qualificationSummary(qualification)}</span>
+                        <Link
+                          className="text-xs font-semibold text-blue-700"
+                          href={`/inquiries/${inquiry.id}/qualification`}
+                        >
+                          Qualify inquiry
+                        </Link>
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-slate-700">{inquiry.processingStatus}</td>
                     <td className="px-4 py-3 text-slate-700">{duplicateSummary(inquiry)}</td>
                     <td className="px-4 py-3 text-slate-700">
@@ -76,7 +99,8 @@ export default async function InquiriesPage() {
                       {messagePreview(inquiry.originalMessage)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </section>
@@ -84,6 +108,22 @@ export default async function InquiriesPage() {
       </div>
     </main>
   );
+}
+
+function qualificationSummary(
+  qualification: Awaited<ReturnType<typeof getQualificationForInquiry>>
+) {
+  if (!qualification) {
+    return "Not qualified";
+  }
+
+  const missingCount = qualification.qualification.missingFieldKeys.length;
+
+  if (qualification.routeResult.decision === "held") {
+    return `Held: ${qualification.routeResult.holdReasonKey ?? "no hold reason"}; ${qualification.routeResult.assignmentMode}; ${missingCount} missing`;
+  }
+
+  return `Routed: ${qualification.routeResult.routeTargetKey ?? "no route target"}; ${qualification.routeResult.assignmentMode}; ${missingCount} missing`;
 }
 
 function labelize(value: string) {

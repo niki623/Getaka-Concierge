@@ -1,5 +1,5 @@
 # generated: 2026-06-15 14:30:34 +0800
-# last_updated: 2026-06-18 21:05:41 +0800
+# last_updated: 2026-06-22 10:43:27 +0800
 # project: Getaka Concierge
 # project_key: NOKEY
 # tracking_system: file-system
@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: "2026-06-15 14:30:34 +0800"
-last_updated: "2026-06-18 21:05:41 +0800"
+last_updated: "2026-06-22 10:43:27 +0800"
 project: "Getaka Concierge"
 project_key: NOKEY
 tracking_system: file-system
@@ -50,15 +50,15 @@ development_status:
   1-5-record-foundational-inquiry-events: done
   epic-1-retrospective: done
 
-  epic-2: backlog
-  2-1-establish-manual-qualification-and-routing-baseline: backlog
-  2-2-define-the-ai-qualification-contract: backlog
-  2-3-classify-inquiries-using-active-business-configuration: backlog
-  2-4-extract-configured-fields-and-detect-missing-information: backlog
-  2-5-generate-safe-follow-up-guidance: backlog
-  2-6-apply-deterministic-routing-policy: backlog
-  2-7-record-qualification-and-routing-events: backlog
-  epic-2-retrospective: optional
+  epic-2: done
+  2-1-establish-manual-qualification-and-routing-baseline: done
+  2-2-define-the-ai-qualification-contract: done
+  2-3-classify-inquiries-using-active-business-configuration: done
+  2-4-extract-configured-fields-and-detect-missing-information: done
+  2-5-generate-safe-follow-up-guidance: done
+  2-6-apply-deterministic-routing-policy: done
+  2-7-record-qualification-and-routing-events: done
+  epic-2-retrospective: done
 
   epic-3: backlog
   3-1-show-the-inquiry-queue: backlog

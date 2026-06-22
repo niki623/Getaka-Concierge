@@ -872,8 +872,16 @@ class UniqueConstraintRaceInquiryRepository implements InquiryRepository {
     return this.backingRepository.findByChannelMessageId(channel, channelMessageId);
   }
 
+  async findById(inquiryId: string) {
+    return this.backingRepository.findById(inquiryId);
+  }
+
   async findDuplicateCandidate(input: DuplicateCandidateLookupInput) {
     return this.backingRepository.findDuplicateCandidate(input);
+  }
+
+  async updateStatus(inquiryId: string, status: InquiryRecord["status"]) {
+    return this.backingRepository.updateStatus(inquiryId, status);
   }
 
   async list() {
@@ -904,8 +912,16 @@ class OtherUniqueConstraintInquiryRepository implements InquiryRepository {
     return null;
   }
 
+  async findById(_inquiryId: string) {
+    return null;
+  }
+
   async findDuplicateCandidate(_input: DuplicateCandidateLookupInput) {
     return null;
+  }
+
+  async updateStatus(_inquiryId: string, _status: InquiryRecord["status"]): Promise<InquiryRecord> {
+    throw new Error("Cannot update status on failing repository.");
   }
 
   async list() {
@@ -928,8 +944,16 @@ class NoRollbackInquiryRepository implements InquiryRepository {
     return this.backingRepository.findByChannelMessageId(channel, channelMessageId);
   }
 
+  async findById(inquiryId: string) {
+    return this.backingRepository.findById(inquiryId);
+  }
+
   async findDuplicateCandidate(input: DuplicateCandidateLookupInput) {
     return this.backingRepository.findDuplicateCandidate(input);
+  }
+
+  async updateStatus(inquiryId: string, status: InquiryRecord["status"]) {
+    return this.backingRepository.updateStatus(inquiryId, status);
   }
 
   async list() {

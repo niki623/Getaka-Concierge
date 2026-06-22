@@ -36,6 +36,9 @@ model BusinessConfigVersion {
   createdAt             DateTime       @default(now())
   businessConfig        BusinessConfig @relation(fields: [businessConfigKey], references: [key], onDelete: Cascade)
   inquiries             Inquiry[]
+  qualifications        InquiryQualification[]
+  routeResults          InquiryRouteResult[]
+  aiQualificationResults InquiryAiQualificationResult[]
 
   @@unique([businessConfigKey, businessConfigVersion])
   @@index([businessConfigKey, isActive])
@@ -68,6 +71,9 @@ model Inquiry {
   businessConfigVersionRef BusinessConfigVersion @relation(fields: [businessConfigVersionId], references: [id], onDelete: Restrict)
   attachmentReferences     AttachmentReference[]
   events                   InquiryEvent[]
+  qualification            InquiryQualification?
+  routeResults             InquiryRouteResult[]
+  aiQualificationResults   InquiryAiQualificationResult[]
   duplicateMatchedInquiry  Inquiry?              @relation("DuplicateCandidates", fields: [duplicateMatchedInquiryId], references: [id], onDelete: SetNull)
   duplicateCandidates      Inquiry[]             @relation("DuplicateCandidates")
 
@@ -80,6 +86,130 @@ model Inquiry {
   @@index([duplicateCheckStatus, receivedAt])
   @@index([duplicateMatchedInquiryId])
   @@unique([channel, channelMessageId])
+}
+
+model InquiryQualification {
+  id                       String                       @id @default(cuid())
+  inquiryId                String                       @unique
+  businessConfigVersionId  String
+  businessConfigKey        String
+  businessConfigVersion    String
+  primaryCategoryKey       String
+  secondaryTagKeys         String[]                     @default([])
+  missingFieldKeys         String[]                     @default([])
+  holdReasonKey            String?
+  currentRouteResultId     String?
+  suggestedNextAction      String?
+  actorType                String
+  actorId                  String?
+  actorLabel               String?
+  createdAt                DateTime                     @default(now())
+  updatedAt                DateTime                     @updatedAt
+  inquiry                  Inquiry                      @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  businessConfigVersionRef BusinessConfigVersion        @relation(fields: [businessConfigVersionId], references: [id], onDelete: Restrict)
+  fields                   InquiryQualificationField[]
+  routeResults             InquiryRouteResult[]
+
+  @@index([businessConfigVersionId])
+  @@index([businessConfigKey, businessConfigVersion])
+  @@index([primaryCategoryKey])
+  @@index([holdReasonKey])
+  @@index([currentRouteResultId])
+}
+
+model InquiryQualificationField {
+  id              String               @id @default(cuid())
+  qualificationId String
+  inquiryId       String
+  fieldKey        String
+  value           String?
+  valueMode       String
+  isRequired      Boolean              @default(false)
+  isMissing       Boolean              @default(false)
+  note            String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  qualification   InquiryQualification @relation(fields: [qualificationId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId])
+  @@index([fieldKey])
+  @@index([fieldKey, isMissing])
+  @@index([qualificationId, fieldKey])
+}
+
+model InquiryRouteResult {
+  id                       String                 @id @default(cuid())
+  inquiryId                String
+  qualificationId          String?
+  businessConfigVersionId  String
+  businessConfigKey        String
+  businessConfigVersion    String
+  decision                 String
+  routeTargetKey           String?
+  ownerId                  String?
+  workflowKey              String?
+  assignmentMode           String
+  holdReasonKey            String?
+  reason                   String
+  actorType                String
+  actorId                  String?
+  actorLabel               String?
+  createdAt                DateTime               @default(now())
+  inquiry                  Inquiry                @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  qualification            InquiryQualification?  @relation(fields: [qualificationId], references: [id], onDelete: SetNull)
+  businessConfigVersionRef BusinessConfigVersion  @relation(fields: [businessConfigVersionId], references: [id], onDelete: Restrict)
+
+  @@index([inquiryId])
+  @@index([qualificationId])
+  @@index([businessConfigVersionId])
+  @@index([businessConfigKey, businessConfigVersion])
+  @@index([decision])
+  @@index([routeTargetKey])
+  @@index([holdReasonKey])
+  @@index([assignmentMode])
+}
+
+model InquiryAiQualificationResult {
+  id                            String                @id @default(cuid())
+  inquiryId                     String
+  businessConfigVersionId       String
+  businessConfigKey             String
+  businessConfigVersion         String
+  contractVersion               String
+  validationStatus              String
+  primaryCategoryKey            String?
+  secondaryTagKeys              String[]              @default([])
+  extractedFields               Json
+  missingFieldKeys              String[]              @default([])
+  confidence                    Float?
+  confidenceRationale           String?
+  riskFlags                     Json
+  suggestedRoute                Json?
+  suggestedRouteTargetKey       String?
+  aiHumanReviewRequired         Boolean?
+  enforcedHumanReviewRequired   Boolean               @default(true)
+  suggestedNextStep             Json?
+  failureReason                 String?
+  validationIssues              Json
+  reviewReasonKeys              String[]              @default([])
+  candidateSource               String
+  actorType                     String
+  actorId                       String?
+  actorLabel                    String?
+  createdSequence               BigInt                @default(autoincrement())
+  createdAt                     DateTime              @default(now())
+  updatedAt                     DateTime              @updatedAt
+  inquiry                       Inquiry               @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  businessConfigVersionRef      BusinessConfigVersion @relation(fields: [businessConfigVersionId], references: [id], onDelete: Restrict)
+
+  @@index([inquiryId, createdSequence])
+  @@index([businessConfigVersionId])
+  @@index([businessConfigKey, businessConfigVersion])
+  @@index([validationStatus])
+  @@index([primaryCategoryKey])
+  @@index([confidence])
+  @@index([enforcedHumanReviewRequired])
+  @@index([suggestedRouteTargetKey])
 }
 
 model AttachmentReference {

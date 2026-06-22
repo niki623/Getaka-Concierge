@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   createInquiryEventRepositoryInputSchema,
+  aiQualificationRejectedEventMetadataSchema,
+  aiQualificationValidatedEventMetadataSchema,
   duplicateDetectedEventMetadataSchema,
   duplicateSuspectedEventMetadataSchema,
   inquiryCreatedEventMetadataSchema,
@@ -16,9 +18,265 @@ describe("inquiry event schema", () => {
       "message_received",
       "inquiry_created",
       "duplicate_detected",
-      "duplicate_suspected"
+      "duplicate_suspected",
+      "manual_qualification_saved",
+      "route_decided",
+      "hold_created",
+      "status_changed",
+      "ai_qualification_validated",
+      "ai_qualification_rejected"
     ]);
     expect(inquiryEventActorTypeSchema.options).toEqual(["staff", "system", "channel"]);
+  });
+
+  it("validates AI qualification validated and rejected metadata", () => {
+    const baseMetadata = {
+      inquiryId: "inquiry-1",
+      source: "test_fixture",
+      actorType: "system",
+      actorId: "ai-contract-test",
+      actorLabel: "AI contract test",
+      businessConfigVersionId: "config-version-1",
+      businessConfigKey: "generic-operations-demo",
+      businessConfigVersion: "1.0.0",
+      contractVersion: "ai_qualification_contract_v1",
+      occurredAt: "2026-06-18T01:30:00.000Z",
+      createdAt: "2026-06-18T01:30:00.000Z"
+    };
+
+    expect(
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "ai_qualification_validated",
+        source: "manual_entry",
+        actorType: "system",
+        actorId: "ai-contract-test",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: aiQualificationValidatedEventMetadataSchema.parse({
+          ...baseMetadata,
+          aiQualificationResultId: "ai-result-1",
+          primaryCategoryKey: "service_job_request",
+          secondaryTagKeys: ["project_inquiry"],
+          confidence: 0.91,
+          missingFieldKeys: [],
+          isComplete: true,
+          followUpReady: true,
+          commitmentReady: true,
+          riskFlagKeys: [],
+          suggestedRouteTargetKey: "service_operations",
+          aiHumanReviewRequired: false,
+          enforcedHumanReviewRequired: false,
+          rationaleSummary: "The message clearly asks for a service visit."
+        }),
+        occurredAt: new Date("2026-06-18T01:30:00.000Z"),
+        createdAt: new Date("2026-06-18T01:30:00.000Z")
+      }).metadata
+    ).toMatchObject({
+      aiQualificationResultId: "ai-result-1",
+      primaryCategoryKey: "service_job_request"
+    });
+
+    expect(
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "ai_qualification_rejected",
+        source: "manual_entry",
+        actorType: "system",
+        actorId: "ai-contract-test",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: aiQualificationRejectedEventMetadataSchema.parse({
+          ...baseMetadata,
+          aiQualificationResultId: "ai-result-rejected",
+          validationStatus: "rejected",
+          failureReason: "unknown_config_key",
+          issueSummaries: [
+            {
+              path: "primaryCategoryKey",
+              message: "Unknown configured key: repair_request."
+            }
+          ],
+          staffReviewStatusSelected: "Ready for Review"
+        }),
+        occurredAt: new Date("2026-06-18T01:30:00.000Z"),
+        createdAt: new Date("2026-06-18T01:30:00.000Z")
+      }).metadata
+    ).toMatchObject({
+      failureReason: "unknown_config_key",
+      staffReviewStatusSelected: "Ready for Review"
+    });
+
+    expect(() =>
+      aiQualificationRejectedEventMetadataSchema.parse({
+        ...baseMetadata,
+        aiQualificationResultId: "ai-result-rejected",
+        validationStatus: "rejected",
+        failureReason: "unknown_config_key",
+        issueSummaries: [],
+        staffReviewStatusSelected: "Ready for Review"
+      })
+    ).toThrow();
+  });
+
+  it("validates qualification and routing audit metadata", () => {
+    const baseMetadata = {
+      businessConfigVersionId: "config-version-1",
+      businessConfigKey: "generic-operations-demo",
+      businessConfigVersion: "1.0.0",
+      actorType: "staff",
+      actorId: "demo-staff",
+      actorLabel: "Demo Staff",
+      occurredAt: "2026-06-18T01:30:00.000Z",
+      note: "Internal note only"
+    };
+
+    expect(
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "manual_qualification_saved",
+        source: "manual_entry",
+        actorType: "staff",
+        actorId: "demo-staff",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: {
+          ...baseMetadata,
+          changes: [
+            {
+              field: "primaryCategoryKey",
+              previousValue: null,
+              newValue: "service_job_request"
+            },
+            {
+              field: "field",
+              fieldKey: "contact_details",
+              previousValue: null,
+              newValue: "mara@example.com"
+            }
+          ]
+        },
+        occurredAt: new Date("2026-06-18T01:30:00.000Z")
+      }).metadata
+    ).toMatchObject({
+      changes: expect.arrayContaining([
+        expect.objectContaining({
+          field: "primaryCategoryKey",
+          previousValue: null,
+          newValue: "service_job_request"
+        })
+      ])
+    });
+
+    expect(
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "route_decided",
+        source: "manual_entry",
+        actorType: "staff",
+        actorId: "demo-staff",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: {
+          ...baseMetadata,
+          policyEventKey: "routing_policy_held_for_review",
+          sourceAiResultId: "ai-result-1",
+          aiPrimaryCategoryKey: "service_job_request",
+          aiSuggestedRouteTargetKey: "service_operations",
+          policyRouteTargetKey: null,
+          policyDecision: "held",
+          policyOutcome: "held_for_review",
+          policyConfidence: 0.8,
+          aiConfidence: 0.8,
+          autoRouteThreshold: 0.85,
+          requiredFieldOutcome: "missing",
+          blockingRiskOutcome: "clear",
+          canonicalStateChanged: true,
+          configVersion: "1.0.0",
+          previousDecision: null,
+          decision: "held",
+          routeTargetKey: null,
+          ownerId: null,
+          workflowKey: null,
+          assignmentMode: "rule_based",
+          holdReasonKey: "missing_required_fields",
+          reason: "missing_required_fields",
+          missingFieldKeys: ["contact_details"]
+        },
+        occurredAt: new Date("2026-06-18T01:30:00.001Z")
+      }).metadata
+    ).toMatchObject({
+      decision: "held",
+      holdReasonKey: "missing_required_fields",
+      missingFieldKeys: ["contact_details"],
+      sourceAiResultId: "ai-result-1",
+      policyOutcome: "held_for_review"
+    });
+
+    expect(
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "hold_created",
+        source: "manual_entry",
+        actorType: "staff",
+        actorId: "demo-staff",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: {
+          ...baseMetadata,
+          policyEventKey: "routing_policy_held_for_review",
+          sourceAiResultId: "ai-result-1",
+          aiPrimaryCategoryKey: "service_job_request",
+          aiSuggestedRouteTargetKey: "service_operations",
+          policyRouteTargetKey: null,
+          policyDecision: "held",
+          policyOutcome: "held_for_review",
+          policyConfidence: 0.8,
+          aiConfidence: 0.8,
+          autoRouteThreshold: 0.85,
+          requiredFieldOutcome: "missing",
+          blockingRiskOutcome: "clear",
+          canonicalStateChanged: true,
+          configVersion: "1.0.0",
+          previousHoldReasonKey: null,
+          holdReasonKey: "missing_required_fields",
+          reason: "routing_policy:missing_required_fields",
+          missingFieldKeys: ["contact_details"],
+          assignmentMode: "rule_based"
+        },
+        occurredAt: new Date("2026-06-18T01:30:00.002Z")
+      }).metadata
+    ).toMatchObject({
+      holdReasonKey: "missing_required_fields",
+      reason: "routing_policy:missing_required_fields",
+      missingFieldKeys: ["contact_details"],
+      sourceAiResultId: "ai-result-1",
+      policyOutcome: "held_for_review"
+    });
+
+    expect(() =>
+      createInquiryEventRepositoryInputSchema.parse({
+        inquiryId: "inquiry-1",
+        eventType: "manual_qualification_saved",
+        source: "manual_entry",
+        actorType: "staff",
+        actorId: "demo-staff",
+        businessConfigVersionId: "config-version-1",
+        businessConfigKey: "generic-operations-demo",
+        businessConfigVersion: "1.0.0",
+        metadata: {
+          ...baseMetadata,
+          originalMessage: "Do not duplicate raw message content",
+          changes: []
+        },
+        occurredAt: new Date("2026-06-18T01:30:00.000Z")
+      })
+    ).toThrow();
   });
 
   it("validates message metadata without duplicating message text", () => {

@@ -8,12 +8,19 @@ export type {
   CreateInquiryEventRepositoryInput,
   DuplicateDetectedEventMetadata,
   DuplicateSuspectedEventMetadata,
+  AiQualificationRejectedEventMetadata,
+  AiQualificationValidatedEventMetadata,
+  HoldCreatedEventMetadata,
   InquiryCreatedEventMetadata,
   InquiryEventActorType,
   InquiryEventRecord,
   InquiryEventType,
   ListInquiryEventsFilter,
-  MessageReceivedEventMetadata
+  ManualQualificationSavedEventMetadata,
+  MessageReceivedEventMetadata,
+  QualificationAuditChange,
+  RouteDecidedEventMetadata,
+  StatusChangedEventMetadata
 } from "./schema";
 
 export type CreateInquiryScopedEventInput = Omit<
